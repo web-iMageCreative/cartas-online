@@ -2,7 +2,7 @@
 
 $db = Database::getInstance()->getConnection();
 
-$slug = $input['slug'] ?? $input['business_slug'] ?? null;
+$slug = $input['slug'] ?? null;
 
 if (!$slug) {
     Response::error('El slug del negocio es obligatorio', 400);
@@ -16,4 +16,4 @@ if (!$business) {
     Response::error('Negocio no encontrado', 404);
 }
 
-Response::success([$business], 'Nombre del negocio obtenido correctamente');
+Response::success([$business], 'Negocio obtenido correctamente');

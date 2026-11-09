@@ -1,13 +1,13 @@
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost/api';
 
 export default class CategoriesService {
-  static async getCategoryById(id) {
+  static async getCategoryById(id, menu_slug, business_slug) {
     const response = await fetch(`${API_URL}/categories/get`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ id: id }),
+      body: JSON.stringify({ id: id, menu_slug: menu_slug, business_slug: business_slug }),
     });
 
     const result = await response.json();
@@ -19,13 +19,13 @@ export default class CategoriesService {
     return result.data;
   }
 
-  static async getCategoriesByMenuId(menu_id) {
+  static async getCategoriesByMenuId(menu_id, menu_slug, business_slug) {
     const response = await fetch(`${API_URL}/categories/get-by-menu-id`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ id: menu_id }),
+      body: JSON.stringify({ id: menu_id, menu_slug: menu_slug, business_slug: business_slug }),
     });
 
     const result = await response.json();
@@ -91,13 +91,13 @@ export default class CategoriesService {
     return result.message;
   }
 
-  static async deleteCategory(id) {
+  static async deleteCategory(id, menu_slug, business_slug) {
     const response = await fetch(`${API_URL}/categories/delete`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ id }),
+      body: JSON.stringify({ id: id, menu_slug: menu_slug, business_slug: business_slug }),
     });
 
     const result = await response.json();

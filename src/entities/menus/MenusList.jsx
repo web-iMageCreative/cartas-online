@@ -29,17 +29,19 @@ export default function MenusList({ businessSlug }) {
 
     const fetchMenus = async () => {
       setLoading(true);
-
-      Promise.all([
-        BusinessesServices.getBusinessNameBySlug(business_slug),
-        MenusServices.listMenu(business_slug)
-      ]).then(([nameData, menusData]) => {
-          setBusinessName(nameData);
-          setMenus(menusData);
-        })
+      await BusinessesServices.getBusinessNameBySlug(business_slug)
+        .then((nameData) => setBusinessName(nameData))
         .catch((error) => {
-          NotificationService.error(error, {
-            title: 'Error cargando datos de los menús',
+          NotificationService.error(error.message, {
+            title: 'Error cargando Nombre del Negocio',
+          });
+        }); 
+
+      await MenusServices.listMenu(business_slug)
+        .then((menusData) => setMenus(menusData))
+        .catch((error) => {
+          NotificationService.info(error.message, {
+            title: 'No hay datos de menús',
           });
         })
         .finally(() => setLoading(false));

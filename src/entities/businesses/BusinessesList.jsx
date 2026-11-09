@@ -12,15 +12,15 @@ export default function BusinessesList() {
   const [loading, setLoading] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
   const [opened, { open, close }] = useDisclosure(false);
+  const userData = AuthService.getCurrentUser();
 
   useEffect(() => {
     const fetchBusinesses = async () => {
       setLoading(true);
-      const userData = AuthService.getCurrentUser();
       
       await BusinessesService.listBusinesses(userData.id)
         .then((data) => setBusinesses(data))
-        .catch((error) => NotificationService.error(error, { title: 'Error cargando negocios' }))
+        .catch((error) => NotificationService.error(error.message, { title: 'Error cargando negocios' }))
         .finally(() => setLoading(false));
     };
 
@@ -39,7 +39,7 @@ export default function BusinessesList() {
       setBusinesses((prev) => prev.filter((b) => b.id !== selectedId));
       close();
     } catch (error) {
-      NotificationService.error(error, { title: 'Error eliminando negocio' });
+      NotificationService.error(error.message, { title: 'Error eliminando negocio' });
     } finally {
       setLoading(false);
     }

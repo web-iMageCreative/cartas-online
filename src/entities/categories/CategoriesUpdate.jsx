@@ -14,18 +14,21 @@ export default function CategoriesUpdate() {
     const fetchCategory = async () => {
       setLoading(true);
 
-      await CategoriesService.getCategoryById(category_id)
+      await CategoriesService.getCategoryById(category_id, menu_slug, business_slug)
         .then((data) => setInitialValues(data))
         .catch((error) => {
           NotificationService.error(
             error.message,
             { title: "Error cargando categoria" }
           )
+          navigate('/negocios');
         })
         .finally(() => setLoading(false));
     }
 
-    fetchCategory();
+    if (business_slug && menu_slug && category_id) {
+      fetchCategory();
+    }
   }, [category_id]);
 
   const handleSubmit = async (values) => {

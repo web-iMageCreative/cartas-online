@@ -8,7 +8,7 @@ $slug = $input['slug'] ?? null;
 $business_slug = $input['business_slug'] ?? null;
 
 // Validaciones
-if (!$name || !$description || !$slug || !$business_slug) {
+if (!$name || !$slug || !$business_slug) {
     Response::error('Todos los campos son requeridos', 400);
 }
 

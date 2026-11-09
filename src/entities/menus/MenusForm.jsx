@@ -13,7 +13,6 @@ export default function MenusForm({
     initialValues: mode === 'update' ? initialValues : { name: undefined, slug: undefined, description: undefined, business_id: undefined },
     validate: {
       name: (value) => value === undefined || value.trim().length == 0 ? 'El nombre es obligatorio' : null,
-      // description: (value) => value === undefined || value.trim().length == 0 ? 'la descripción es obligatoria' : null,
     },
   });
 
@@ -55,7 +54,6 @@ export default function MenusForm({
                 <TextInput
                   label="Descripción"
                   placeholder="Describe en qué consiste el Menú"
-                  withAsterisk
                   {...form.getInputProps('description')}
                 />
               </Group>

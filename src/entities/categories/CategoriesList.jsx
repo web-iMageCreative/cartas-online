@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useDisclosure } from '@mantine/hooks';
 import {
   Container,
@@ -28,23 +28,24 @@ import { NotificationService } from '../../shared/NotificationService';
 import { ReturnButton } from '../../shared/ReturnButton';
 
 export default function CategoriesList() {
-  const { business_slug, menu_slug, category_id } = useParams();
+  const { business_slug, menu_slug } = useParams();
   const [categories, setCategories] = useState([]);
   const [menu, setMenu] = useState(null);
   const [loading, setLoading] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
   const [opened, { open, close }] = useDisclosure(false);
-  //const { menu_slug } = useParams();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchMenuData = async () => {
       setLoading(true);
 
-      await MenuService.getMenuBySlug(menu_slug)
+      await MenuService.getMenuBySlug(menu_slug, business_slug)
         .then((menuData) => setMenu(menuData))
         .catch((error) => {
           console.error(error);
-          NotificationService.error(error, { title: 'Error al cargar las categorías' })
+          NotificationService.error(error.message, { title: 'Error al cargar las categorías' });
+          navigate('/negocios');
         })
         .finally(() => setLoading(false));
     };
@@ -58,7 +59,7 @@ export default function CategoriesList() {
     const fetchCategoriesData = async () => {
       setLoading(true);
 
-      await CategoriesService.getCategoriesByMenuId(menu.id)
+      await CategoriesService.getCategoriesByMenuId(menu.id, menu_slug, business_slug)
         .then(async (data) => {
           const categoriesWithOrder = Array.isArray(data) ? data.map((cat, index) => ({
             ...cat,
@@ -190,7 +191,7 @@ export default function CategoriesList() {
       }
     } catch (error) {
       console.error(error);
-      NotificationService.error(error, { title: 'Error al cambiar el orden' });
+      NotificationService.error(error.message, { title: 'Error al cambiar el orden' });
     } finally {
       setLoading(false);
     }
@@ -204,12 +205,12 @@ export default function CategoriesList() {
   const handleDelete = async () => {
     setLoading(true);
     try {
-      await CategoriesService.deleteCategory(selectedId);
+      await CategoriesService.deleteCategory(selectedId, menu_slug, business_slug);
       setCategories((prev) => prev.filter((cat) => cat.id !== selectedId));
       NotificationService.success('Categoría eliminada con éxito', { title: 'Éxito' });
       close();
     } catch (error) {
-      NotificationService.error(error, { title: 'Error eliminando categoría' });
+      NotificationService.error(error.message, { title: 'Error eliminando categoría' });
     } finally {
       setLoading(false);
     }
@@ -295,7 +296,7 @@ export default function CategoriesList() {
                           ta="center"
                           fz="xs"
                           component={Link}
-                          to={`/${business_slug}/${menu_slug}/categorias/editar/${category_id}`}
+                          to={`/${business_slug}/${menu_slug}/categorias/editar/${subcategory.id}`}
                         >
                           <IconEdit /><br />Editar
                         </UnstyledButton>

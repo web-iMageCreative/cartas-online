@@ -8,19 +8,10 @@ import { useState } from "react";
 export default function BusinessesCreate() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const currentUser = AuthService.getCurrentUser();
 
   const handleSubmit = async (values) => {
     setLoading(true);
-    const currentUser = AuthService.getCurrentUser();
-
-    if (!currentUser || !currentUser.id) {
-      NotificationService.error(
-        "No hay usuario autenticado o no trae id", 
-        {title: "Error creando negocio"}
-      );
-      
-      return;
-    }
 
     values.user_id = Number(currentUser.id);
 

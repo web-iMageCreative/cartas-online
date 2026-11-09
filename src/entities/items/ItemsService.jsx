@@ -19,6 +19,7 @@ export default class ItemsService {
 
     return result.data;
   }
+
   static async getPublicMenuItemsByMenu(menuId) {
     const response = await fetch(`${API_URL}/public-menu/get`, {
       method: 'POST',
@@ -122,13 +123,13 @@ export default class ItemsService {
     return result.message;
   }
 
-  static async deleteItem(id) {
+  static async deleteItem(id, menu_slug, business_slug) {
     const response = await fetch(`${API_URL}/items/delete`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ id }),
+      body: JSON.stringify({ id: id, menu_slug: menu_slug, business_slug: business_slug }),
     });
 
     const result = await response.json();

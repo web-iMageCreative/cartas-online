@@ -46,7 +46,7 @@ export default function ItemsCreate() {
         navigate(`/${business_slug}/${menu_slug}/productos`);
       })
       .catch((error) => {
-        NotificationService.error(error, {title: 'Error creando producto'})
+        NotificationService.error(error.message, {title: 'Error creando producto'})
       })
       .finally(() => setLoading(false));
   };

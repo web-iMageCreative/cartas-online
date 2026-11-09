@@ -21,7 +21,10 @@ export default function BusinessesUpdate() {
           data.deleteCover = false;
           setInitialValues(data);
         })
-        .catch ((error) => NotificationService.error(error, {title: "Error al cargar negocio"}))
+        .catch ((error) => {
+          NotificationService.error(error.message, {title: "Error al cargar negocio"});
+          navigate('/negocios');
+        })
         .finally (() => setLoading(false))
     }
 
@@ -36,7 +39,7 @@ export default function BusinessesUpdate() {
         NotificationService.success(message, {title: "Negocio editado"})
         navigate(`/negocios/`);
       })
-      .catch((error) => NotificationService.error(error, {title: "Error al editar negocio"}))
+      .catch((error) => NotificationService.error(error.message, {title: "Error al editar negocio"}))
       .finally(() => setLoading(false));
   };
 
@@ -50,7 +53,7 @@ export default function BusinessesUpdate() {
 
   return (
     <>
-    {initialValues &&
+    {initialValues ? (
       <BusinessesForm 
         initialValues={initialValues}
         onSubmit={handleSubmit}
@@ -58,7 +61,7 @@ export default function BusinessesUpdate() {
         isLoading={loading}
         mode="update"
       />
-    }
+    ): ('sin permiso')}
     </>
   );
 }

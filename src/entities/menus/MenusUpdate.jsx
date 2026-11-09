@@ -5,8 +5,7 @@ import { NotificationService } from '../../shared/NotificationService';
 import { useEffect, useState } from "react";
 
 export default function MenusUpdate() {
-  const { menu_slug } = useParams();
-  const { business_slug } = useParams();
+  const { menu_slug, business_slug } = useParams();
   const [initialValues, setInitialValues] = useState(null);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -15,11 +14,14 @@ export default function MenusUpdate() {
     const fetchMenu = async () => {
       setLoading(true);
 
-      await MenusService.getMenuBySlug(menu_slug)
+      await MenusService.getMenuBySlug(menu_slug, business_slug)
         .then((data) => {
           setInitialValues(data);
         })
-        .catch ((error) => NotificationService.error(error, {title: "Error al cargar menú"}))
+        .catch ((error) => {
+          NotificationService.error(error.message, {title: "Error al cargar menú"});
+          navigate(`/negocios`);
+        })
         .finally (() => setLoading(false))
     }
 
@@ -34,7 +36,7 @@ export default function MenusUpdate() {
         NotificationService.success(message, {title: "Menú editado"})
         navigate(`/${business_slug}/`);
       })
-      .catch((error) => NotificationService.error(error, {title: "Error al editar menú"}))
+      .catch((error) => NotificationService.error(error.message, {title: "Error al editar menú"}))
       .finally(() => setLoading(false));
   };
 

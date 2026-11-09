@@ -15,9 +15,12 @@ export default function CategoriesCreate() {
     const fetchMenuData = async () => {
       setLoading(true);
       
-      await MenuService.getMenuBySlug(menu_slug)
+      await MenuService.getMenuBySlug(menu_slug, business_slug)
         .then(async (menu) => setMenu(menu))
-        .catch((error) => NotificationService.error(error, {title: "Error al obtener el menú"}))
+        .catch((error) => {
+          NotificationService.error(error.message, {title: "Error al obtener el menú"});
+          navigate('/negocios');
+        })
         .finally(() => setLoading(false));
     };
 
@@ -36,7 +39,7 @@ export default function CategoriesCreate() {
         navigate(`/${business_slug}/${menu_slug}/categorias`);
       })
       .catch((error) => {
-        NotificationService.error(error, {title: "Error"});
+        NotificationService.error(error.message, {title: "Error"});
       })
       .finally(() => {
         setLoading(false);

@@ -1,4 +1,10 @@
 <?php
+// Configurar CORS
+header('Access-Control-Allow-Origin: *');
+header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
+header('Access-Control-Allow-Headers: Content-Type, X-Auth-Token, X-Requested-With');
+header('Access-Control-Expose-Headers: X-Auth-Token'); // Para exponer el header
+header('Content-Type: application/json');
 
 require_once __DIR__ . '/includes/helpers.php';
 require_once __DIR__ . '/includes/Database.php';
@@ -17,12 +23,6 @@ if (file_exists(__DIR__ . '/.env')) {
     }
 }
 
-// Configurar CORS
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type, X-Auth-Token, X-Requested-With');
-header('Access-Control-Expose-Headers: X-Auth-Token'); // Para exponer el header
-header('Content-Type: application/json');
 
 // Manejar preflight requests
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -50,18 +50,14 @@ try {
     $segments = explode('/', $path);
     $entity = $segments[0] ?? '';
     $action = $segments[1] ?? '';
-    $id = $segments[2] ?? null;
-    
-    // Si hay ID, pasar como parámetro
-    if ($id && is_numeric($id)) {
-        $params['id'] = $id;
-    }
-    
-    // Construir ruta al archivo
     $filePath = __DIR__ . '/entities/' . $entity . '/' . $action . '.php';
     
     if (file_exists($filePath)) {
-        require_once $filePath;
+        if (Auth::verifyAccess($entity, $action, $input)) {
+            require_once $filePath;
+        } else {
+            Response::error('Datos sin registrar o usuario sin autorización.', 403);
+        }
     } else {
         Response::error('Endpoint no encontrado: ' . $filePath, 404);
     }

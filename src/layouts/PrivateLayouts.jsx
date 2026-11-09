@@ -37,11 +37,11 @@ export default function PrivateLayout() {
               size="sm"
             />
             <Box>
-              <Text fw={800} size="xl" c="custom.1">
+              <Text fw={500} size="28px" c="custom.1" ff='Lobster, sans-serif'>
                 Kamarero.es
               </Text>
               <Text fw={300} size="xs" c="custom.0">
-                Cartas Online para bares y restaurante
+                Cartas Online para bares y restaurantes
               </Text>
             </Box>
           </Group>
@@ -67,9 +67,9 @@ export default function PrivateLayout() {
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={`${location.pathname}${location.search}`}
-            initial={{ y: '100%' }}
-            animate={{ y: 0 }}
-            exit={{ y: "-100%" }}
+            initial={{ y: '100%', opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: "-100%", opacity: 0 }}
             transition={{ duration: 0.5, ease: 'easeInOut' }}
             style={{ width: '100%', overflow: 'hidden' }}
           >

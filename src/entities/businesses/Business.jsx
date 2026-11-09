@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { Container, Group, LoadingOverlay, Card, Avatar, Stack, Text, Title, Image, Box } from '@mantine/core';
 import BusinessesServices from './BusinessesService';
 import { NotificationService } from '../../shared/NotificationService';
@@ -7,10 +7,11 @@ import MenuList from '../menus/MenusList';
 import { IconMail, IconPhone, IconMapPin } from '@tabler/icons-react';
 import { ReturnButton } from '../../shared/ReturnButton';
 
-export default function BusinessPage() {
+export default function Business() {
   const { business_slug } = useParams();
   const [business, setBusiness] = useState(null);
   const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const loadBusiness = async () => {
@@ -18,7 +19,10 @@ export default function BusinessPage() {
 
       await BusinessesServices.getBusinessBySlug(business_slug)
         .then((data) => setBusiness(data))
-        .catch((error) => NotificationService.error(error.message, { title: 'Error al cargar negocio' }))
+        .catch((error) => {
+          NotificationService.error(error.message, { title: 'Error al cargar negocio' });
+          navigate('/negocios');
+        })
         .finally(() => setLoading(false));
     };
 

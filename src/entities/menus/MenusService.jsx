@@ -11,7 +11,7 @@ export default class MenusServices {
     });
 
     const result = await response.json();
-    
+
     if (!response.ok || !result.success) {
       throw new Error(result.message);
     }
@@ -29,7 +29,7 @@ export default class MenusServices {
     });
 
     const result = await response.json();
-    
+
     if (!response.ok || !result.success) {
       throw new Error(result.message);
     }
@@ -37,8 +37,8 @@ export default class MenusServices {
     return result.data;
   }
 
-  
-  static async getMenuById( menu_id ) {
+
+  static async getMenuById(menu_id) {
     if (!menu_id) return null;
 
     const response = await fetch(`${API_URL}/menus/get`, {
@@ -50,7 +50,7 @@ export default class MenusServices {
     });
 
     const result = await response.json();
-    
+
     if (!response.ok || !result.success) {
       throw new Error(result.message);
     }
@@ -58,13 +58,13 @@ export default class MenusServices {
     return result.data[0];
   }
 
-  static async getMenuBySlug( menu_slug ) {
+  static async getMenuBySlug(menu_slug, business_slug) {
     const response = await fetch(`${API_URL}/menus/get-by-slug`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ slug: menu_slug })
+      body: JSON.stringify({ slug: menu_slug, business_slug: business_slug })
     });
 
     const result = await response.json();
@@ -75,27 +75,28 @@ export default class MenusServices {
 
     return result.data[0];
   }
+
   static async deleteMenu(menuId) { //cambio
-  const response = await fetch(`${API_URL}/menus/delete`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      id: menuId
-    }),
-  });
+    const response = await fetch(`${API_URL}/menus/delete`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        id: menuId
+      }),
+    });
 
-  const data = await response.json();
+    const data = await response.json();
 
-  if (!response.ok) {
-    throw new Error(data.message || 'Error al eliminar el menú');
+    if (!response.ok) {
+      throw new Error(data.message || 'Error al eliminar el menú');
+    }
+
+    return data;
   }
 
-  return data;
-}
-
-static async updateMenu(menuData) {
+  static async updateMenu(menuData) {
     const response = await fetch(`${API_URL}/menus/update`, {
       method: 'POST',
       headers: {
@@ -105,7 +106,7 @@ static async updateMenu(menuData) {
     });
 
     const result = await response.json();
-    
+
     if (!response.ok || !result.success) {
       throw new Error(result.message);
     }

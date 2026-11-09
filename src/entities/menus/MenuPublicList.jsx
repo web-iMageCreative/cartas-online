@@ -5,18 +5,15 @@ import {
   Title, 
   Stack, 
   LoadingOverlay, 
-  Group, 
   Text, 
   Box, 
-  Paper,
-  ActionIcon
 } from '@mantine/core';
-import { IconEye } from '@tabler/icons-react';
 import MenusServices from './MenusService';
 import BusinessesServices from '../businesses/BusinessesService';
 import { NotificationService } from '../../shared/NotificationService';
+import MenuCard from './MenuCard';
 
-export default function MenuReadList({ businessSlug }) {
+export default function MenuPublicList({ businessSlug }) {
   const [menus, setMenus] = useState([]);
   const [businessName, setBusinessName] = useState('');
   const [loading, setLoading] = useState(false);
@@ -88,45 +85,5 @@ export default function MenuReadList({ businessSlug }) {
         </Stack>
       )}
     </Container>
-  );
-}
-
-function MenuCard({ menu, onClick }) {
-  return (
-    <Paper 
-      withBorder
-      bg="transparent"
-      bd="1px solid teal.3"
-      radius="md" 
-      p="sm" 
-      onClick={onClick}
-      style={{ cursor: 'pointer' }}
-    >
-      <Group justify="space-between" align="center" wrap="nowrap" gap="sm">
-        <Box style={{ flex: 1, overflow: 'hidden' }}>
-          <Text fw={700} size="md" c="teal.3" style={{ textTransform: 'uppercase' }}>
-            {menu.name}
-          </Text>
-
-          {menu.description && (
-            <Text fz="xs" c="dimmed" mt={2}>
-              {menu.description}
-            </Text>
-          )}
-        </Box>
-
-        <ActionIcon 
-          variant="subtle" 
-          color="teal.3" 
-          size="lg"
-          onClick={(e) => {
-            e.stopPropagation();
-            onClick();
-          }}
-        >
-          <IconEye size={20} />
-        </ActionIcon>
-      </Group>
-    </Paper>
   );
 }

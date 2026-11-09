@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useDisclosure } from '@mantine/hooks';
-import { Container, Title, Stack, LoadingOverlay, Group, Button, Text, Box, Modal } from '@mantine/core';
+import { Container, Title, Box, Stack, LoadingOverlay, Group, Button, Text, Modal, Tabs, Scroller } from '@mantine/core';
 import { IconPlus } from '@tabler/icons-react';
 import ItemsService from './ItemsService';
 import MenuService from '../menus/MenusService';
@@ -16,12 +16,13 @@ export default function ItemsList() {
   const [selectedId, setSelectedId] = useState(null);
   const [opened, { open, close }] = useDisclosure(false);
   const { menu_slug, business_slug } = useParams();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
 
-      await MenuService.getMenuBySlug(menu_slug)
+      await MenuService.getMenuBySlug(menu_slug, business_slug)
         .then(async (menuData) => {
           setMenu(menuData);
 
@@ -64,6 +65,7 @@ export default function ItemsList() {
             error.message || error,
             { title: 'Error al cargar el menú' }
           );
+          navigate('/negocios');
         })
         .finally(() => setLoading(false));
     };
@@ -96,7 +98,7 @@ export default function ItemsList() {
   const handleDelete = async () => {
     setLoading(true);
 
-    await ItemsService.deleteItem(selectedId)
+    await ItemsService.deleteItem(selectedId, menu_slug, business_slug)
       .then(() => {
         setItems((prev) => removeItemFromCategories(prev, selectedId));
 
@@ -172,7 +174,7 @@ export default function ItemsList() {
       });
     } catch (error) {
       console.error('ERROR: ', error);
-      NotificationService.error(error, { title: 'Error al cambiar el orden' });
+      NotificationService.error(error.message, { title: 'Error al cambiar el orden' });
     } finally {
       setLoading(false);
     }
@@ -181,7 +183,7 @@ export default function ItemsList() {
   return (
     <>
       <Container maw={480} miw={300} pos="relative" py="md">
-        <LoadingOverlay visible={loading} zIndex={1000} overlayProps={{ backgroundOpacity: 0, blur: 2 }} />
+        <LoadingOverlay visible={loading} zIndex={1000} overlayProps={{ backgroundOpacity: 0, blur: 2 }} transitionProps={{duration: 100}} />
 
         <ReturnButton url={`/${business_slug}/`} />
 
@@ -203,23 +205,35 @@ export default function ItemsList() {
           Crear nuevo producto
         </Button>
 
-        <Stack gap="xl">
-          {items.length === 0 && items.length === 0 && !loading && (
-            <Text ta="center" size="sm" c="dimmed">
-              No hay categorías ni artículos registrados.
-            </Text>
-          )}
+        {items.length === 0 && !loading && (
+          <Text ta="center" size="sm" c="dimmed">
+            No hay categorías ni artículos registrados.
+          </Text>
+        )}
+
+        {console.log(items)}
+
+        {items.length > 0 && !loading && (
+        <Tabs defaultValue={''+items.at(0).id}>
+          <Tabs.List>
+            <Scroller>
+              {items.map((category) => (
+                <Tabs.Tab key={category.id} value={''+category.id}>{category.name}</Tabs.Tab>
+              ))}
+            </Scroller>
+          </Tabs.List>
 
           {items.map((category) => (
-            <Box key={category.id}>
-              <Box mb="xs" pb="xs" style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.15)' }}>
-                <Title order={4} c="white" style={{ textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+            <Tabs.Panel key={category.id} value={''+category.id}>
+              <Box my="md" pb="xs">
+                {/* <Title order={4} c="white" mb={10} style={{ textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                   {category.name}
-                </Title>
+                </Title> */}
                 {category.description && (
-                  <Text fz="xs" c="dimmed">{category.description}</Text>
+                  <Text size="xs" c="custom.0" style={{opacity: 0.8}}>{category.description}</Text>
                 )}
-
+              </Box>
+              <Box>
                 {category.items.length > 0 ? (
                   <Stack gap="md" mb="md">
                     {category.items.map((item) => (
@@ -227,9 +241,13 @@ export default function ItemsList() {
                     ))}
                   </Stack>
                 ) : (
-                  <Text fz="xs" c="dimmed" fs="italic" ml="xs">
-                    Sin productos en esta categoría
-                  </Text>
+                  category.subcategories.length == 0 ? (
+                    <Text fz="xs" c="custom.0" fs="italic" style={{opacity: 0.5}}>
+                      Sin productos en esta categoría
+                    </Text>
+                  ) : (
+                    <></>
+                  )
                 )}
               </Box>
 
@@ -238,13 +256,12 @@ export default function ItemsList() {
                 <Stack gap="md" ml="xs" pl="sm" style={{ borderLeft: '2px solid rgba(0, 200, 200, 0.3)' }}>
                   {category.subcategories.map((subcategory) => (
                     <Box key={subcategory.id}>
-                      {/* Titular Subcategoría */}
                       <Box mb="xs">
-                        <Text fw={600} fz="sm" c="teal.3">
-                          ↳ {subcategory.name}
+                        <Text fw={600} fz="sm" c="custom.0" mb={10} style={{ textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                          {subcategory.name}
                         </Text>
                         {subcategory.description && (
-                          <Text fz="xs" c="dimmed">{subcategory.description}</Text>
+                          <Text fz="xs" c="custom.0" style={{opacity: 0.8}}>{subcategory.description}</Text>
                         )}
                       </Box>
 
@@ -256,7 +273,7 @@ export default function ItemsList() {
                           ))}
                         </Stack>
                       ) : (
-                        <Text fz="xs" c="dimmed" fs="italic" ml="xs">
+                        <Text fz="xs" c="custom.0" fs="italic" style={{opacity: 0.5}}>
                           Sin productos en esta subcategoría
                         </Text>
                       )}
@@ -264,10 +281,10 @@ export default function ItemsList() {
                   ))}
                 </Stack>
               )}
-            </Box>
-
+            </Tabs.Panel>
           ))}
-        </Stack>
+        </Tabs>
+        )}
       </Container>
 
       <Modal opened={opened} onClose={close} title="Confirmar eliminación" centered>

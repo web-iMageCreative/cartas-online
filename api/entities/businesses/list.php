@@ -14,7 +14,7 @@ $stmt->execute([trim($user_id)]);
 $business = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 if (!$business) {
-    Response::error('No se encuentran negocios para el usuario: ' . $user_id, 404);
+    Response::success([], 'No se encuentran negocios para el usuario: ' . $user_id);
 }
 
 // Devuelve los negocios (incluso si el arreglo está vacío [])

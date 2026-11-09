@@ -138,4 +138,22 @@ export default class BusinessesServices {
 
     return result.data?.name;
   }
+
+  static async checkOwner(slug) {
+    const response = await fetch(`${API_URL}/businesses/get`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({slug: slug}),
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message);
+    }
+
+    return result.message;
+  }
 }

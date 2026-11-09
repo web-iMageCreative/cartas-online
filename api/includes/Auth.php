@@ -22,7 +22,7 @@ class Auth
             'user_id' => $userId,
             'email' => $email,
             'iat' => time(),
-            'exp' => time() + (60 * 60 * 24 * 7), // 7 días
+            'exp' => time() + (60 * 60 * 24 * 2), // 2 días
         ]));
         
         $signature = hash_hmac('sha256', $header . '.' . $payload, self::$secretKey, true);
@@ -130,20 +130,117 @@ class Auth
     }
     
     /**
-     * Verifica que el usuario tenga acceso a un negocio
+     * Verifica que el usuario tenga acceso a la entidad por id
      */
-    public static function verifyBusinessAccess($businessId, $userId)
+    public static function verifyBusinessAccessById($id, $userId)
     {
         $db = Database::getInstance()->getConnection();
         
         $stmt = $db->prepare("SELECT id FROM businesses WHERE id = ? AND user_id = ?");
-        $stmt->execute([$businessId, $userId]);
+        $stmt->execute([$id, $userId]);
         
         if (!$stmt->fetch()) {
-            Response::error('No tiene acceso a este negocio', 403);
+            return false;
         }
         
         return true;
+    }
+
+    /**
+     * Funciones para verificación de propiedad de los datos
+     */
+    public static function verifyBusinessAccessBySlug($user_id, $slug) {
+        $db = Database::getInstance()->getConnection();
+        
+        $stmt = $db->prepare("SELECT id FROM businesses WHERE slug = ? AND user_id = ?");
+        $stmt->execute([$slug, $user_id]);
+        
+        if (!$stmt->fetch()) {
+            return false;
+        }
+        
+        return true;
+    }
+
+    public static function verifyMenusAccessBySlug($user_id, $slug, $business_slug) {
+        $db = Database::getInstance()->getConnection();
+        
+        $stmt = $db->prepare("SELECT id FROM menus_with_business WHERE slug = ? AND user_id = ? AND business_slug = ?");
+        $stmt->execute([$slug, $user_id, $business_slug]);
+        
+        if (!$stmt->fetch()) {
+            return false;
+        }
+        
+        return true;
+    }
+
+    public static function verifyMenusAccessById($user_id, $id) {
+        $db = Database::getInstance()->getConnection();
+        
+        $stmt = $db->prepare("SELECT id FROM menus_with_business WHERE id = ? AND user_id = ?");
+        $stmt->execute([$id, $user_id]);
+        
+        if (!$stmt->fetch()) {
+            return false;
+        }
+        
+        return true;
+    }
+
+    public static function verifyCategoryAccessById($user_id, $id) {
+        $db = Database::getInstance()->getConnection();
+        
+        $stmt = $db->prepare("SELECT id FROM menus_with_business WHERE id = ? AND user_id = ?");
+        $stmt->execute([$id, $user_id]);
+        
+        if (!$stmt->fetch()) {
+            return false;
+        }
+        
+        return true;
+    }
+
+    /**
+     * Enrutador de verificaciones
+     */
+    public static function verifyAccess($entity, $action, $input) {
+        $userdata = self::getAuthenticatedUserOrNull();
+
+        switch ($entity) {
+            case 'businesses':
+                switch ($action) {
+                    case 'get':    return self::verifyBusinessAccessBySlug($userdata['user_id'], $input['slug']);
+                    case 'list':   return $input['user_id'] == $userdata['user_id'];
+                    case 'create': return $input['user_id'] == $userdata['user_id'];
+                    case 'update': return self::verifyBusinessAccessById($input['id'], $userdata['user_id']);
+                    case 'delete': return self::verifyBusinessAccessById($input['id'], $userdata['user_id']);
+                    default: return true;
+                }
+            case 'menus':
+                switch($action) {
+                    case 'get-by-slug': return self::verifyMenusAccessBySlug($userdata['user_id'], $input['slug'], $input['business_slug']);
+                    case 'get':         return self::verifyMenusAccessById($userdata['user_id'], $input['id']);
+                    case 'list':        return self::verifyBusinessAccessBySlug($userdata['user_id'], $input['business_slug']);
+                    case 'create':      return self::verifyBusinessAccessBySlug($userdata['user_id'], $input['business_slug']);
+                    case 'update':      return self::verifyMenusAccessById($userdata['user_id'], $input['id']);
+                    case 'delete':      return self::verifyMenusAccessById($userdata['user_id'], $input['id']);
+                    default: return true;
+                }
+            case 'categories':
+                switch($action) {
+                    case 'get':            return self::verifyMenusAccessBySlug($userdata['user_id'], $input['menu_slug'], $input['business_slug']);
+                    case 'get-by-menu-id': return self::verifyMenusAccessBySlug($userdata['user_id'], $input['menu_slug'], $input['business_slug']);
+                    case 'delete':         return self::verifyMenusAccessBySlug($userdata['user_id'], $input['menu_slug'], $input['business_slug']);
+                    default: return true;
+                }
+            case 'items':
+                switch($action) {
+                    case 'delete': return self::verifyMenusAccessBySlug($userdata['user_id'], $input['menu_slug'], $input['business_slug']);
+                    default: return true;
+                }
+            default: return true;
+        }
     }
 }
 

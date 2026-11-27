@@ -6,6 +6,6 @@ export function ReturnButton({ url }) {
   const navigate = useNavigate();
 
   return (
-    <Button variant='subtle' onClick={() => navigate(url)} leftSection={<IconArrowBackUp size={24} />}>Volver</Button>
+    <Button p={0} variant='subtle' onClick={() => navigate(url)} leftSection={<IconArrowBackUp size={24} />}>Volver</Button>
   );
 }

@@ -30,7 +30,7 @@ export default function CategoriesCreate() {
   const handleSubmit = async (values) => {
       setLoading(true);
         values.menu_id = menu.id;
-      console.log("Payload para crear categoría:", values);
+        // console.log("Payload para crear categoría:", values);
 
       // Crear categoría
       await CategoriesService.createCategories(values)

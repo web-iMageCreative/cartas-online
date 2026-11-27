@@ -71,7 +71,7 @@ export default function ItemsUpdate() {
           onSubmit={handleSubmit}
           onCancel={handleCancel}
           isLoading={loading}
-          submitLabel="Actualizar Artículo"
+          submitLabel="Actualizar"
           mode="update"
         />
       )}

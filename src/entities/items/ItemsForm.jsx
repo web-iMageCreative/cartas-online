@@ -16,7 +16,8 @@ import {
   Overlay,
   Checkbox,
   Select,
-  Fieldset
+  Fieldset,
+  Text
 } from '@mantine/core';
 
 const defaultValues = {
@@ -140,14 +141,14 @@ export default function ItemsForm({
   };
 
   return (
-    <Container miw="450">
+    <Container p={0} w={{base: "100%", sm:'auto'}} pos="relative">
       <Title order={3} c="custom.0" ta="center" mb="lg">
         {mode === 'create' ? 'Nuevo Producto' : 'Editar Producto - ' + (initialValues?.name || '')}
       </Title>
 
       <form onSubmit={form.onSubmit(handleSubmit)}>
         <Stack gap="md">
-          <Paper shadow="md" p="lg">
+          <Paper shadow="md" p="md">
             <Stack gap="md">
               <TextInput
                 label="Nombre"
@@ -171,8 +172,9 @@ export default function ItemsForm({
                 onChange={handlePriceChange}
               />
 
-              <Fieldset legend="Variaciones de precios" bg="custom.4" style={{ borderColor: 'custom.3' }}>
+              <Fieldset p={{base: 'sm', sm: 'md'}} legend="Variaciones de precios" bg="custom.4" style={{ borderColor: 'custom.3' }}>
                 <Button
+                  p={0}
                   variant="subtle"
                   my="sm"
                   leftSection={<IconPlus size={16} />}
@@ -190,8 +192,9 @@ export default function ItemsForm({
                           placeholder="Ej: Tapa / Media / Ración"
                           {...form.getInputProps(`variations.${idx}.name`)}
                         />
-                        <Group wrap="nowrap" align="end">
+                        <Group gap={5} wrap="nowrap" align="end">
                           <TextInput
+                            flex={'1 1 85%'}
                             label="Precio (€)"
                             placeholder="Ej: 10,99"
                             {...form.getInputProps(`variations.${idx}.price`)}
@@ -201,7 +204,7 @@ export default function ItemsForm({
                               form.setFieldValue(`variations.${idx}.price`, formatted);
                             }}
                           />
-                          <Button variant="subtle" color="red" onClick={() => removeVariation(idx)}>
+                          <Button p={0} flex={'1 1 15%'} variant="subtle" color="red" onClick={() => removeVariation(idx)}>
                             <IconTrash size={18} />
                           </Button>
                         </Group>
@@ -213,7 +216,7 @@ export default function ItemsForm({
             </Stack>
           </Paper>
 
-          <Paper shadow="md" p="lg">
+          <Paper shadow="md" p="md">
             <Group grow align="flex-start">
               <Select
                 label="Categoría"
@@ -230,7 +233,7 @@ export default function ItemsForm({
           </Paper>
 
           {/* Subida de Imagen */}
-          <Paper p="lg" shadow="md">
+          <Paper p="md" shadow="md">
             <Group grow align="flex-start">
               {form.values.image ? (
                 <Box className="form-image-box">
@@ -256,7 +259,7 @@ export default function ItemsForm({
           </Paper>
 
           {/* Alérgenos */}
-          <Paper p="lg">
+          <Paper p="md">
             <Checkbox.Group
               label="Alérgenos"
               description="Marca los alérgenos de este ítem"
@@ -269,9 +272,9 @@ export default function ItemsForm({
                     key={String(allergen.id)}
                     value={String(allergen.id)}
                     label={
-                      <Group gap="sm" align="center">
+                      <Group gap="sm" align="center" wrap='nowrap'>
                         <img src={allergen.icon} width="24" height="24" alt={allergen.name} />
-                        <span>{allergen.name}</span>
+                        <Text fz={{base: 'xs', sm:'sm'}}>{allergen.name}</Text>
                       </Group>
                     }
                   />
@@ -281,10 +284,10 @@ export default function ItemsForm({
           </Paper>
 
           {/* Acciones */}
-          <Paper  className="form-actions" shadow="md" p="lg">
+          <Paper  className="form-actions" shadow="md" p="md">
             <Group w="100%" justify="space-between">
               <Button variant="filled" type="submit" loading={isLoading}>
-                {submitLabel || (mode === 'create' ? 'Crear Artículo' : 'Guardar Cambios')}
+                {submitLabel || (mode === 'create' ? 'Crear' : 'Guardar Cambios')}
               </Button>
               <Button variant="outline" onClick={onCancel}>
                 Cancelar

@@ -63,7 +63,7 @@ export default function CategoriesForm({
 
         })
         .catch((error) => {
-          console.log("Error cargando categorias Padre: ", error );
+          console.error("Error cargando categorias Padre: ", error );
         })
     }
 
@@ -77,7 +77,7 @@ export default function CategoriesForm({
   };
 
   return (
-    <Container miw="450">
+    <Container p={0} w={{base: "100%", sm:'auto'}} pos="relative">
       <Title order={3} c="custom.0" ta="center" mb="lg">
         {mode === 'create' ? 'Nueva Categoría' : 'Editar Categoría'}
       </Title>
@@ -85,7 +85,7 @@ export default function CategoriesForm({
       <form onSubmit={form.onSubmit(handleSubmit)}>
         <Stack gap="md">
           {/* Fila 1: Nombre y Descripción */}
-          <Paper shadow="md" p="lg">
+          <Paper shadow="md" p="md">
             <Stack gap="md">
               <TextInput
                 label="Nombre"
@@ -104,7 +104,7 @@ export default function CategoriesForm({
           </Paper>
 
           {/* Fila 2: Relaciones (Menú y Categoría Padre) */}
-          <Paper shadow="md" p="lg">
+          <Paper shadow="md" p="md">
             <Stack gap="md">
               <Group grow align="flex-start">
                 {parentCategories && (
@@ -124,7 +124,7 @@ export default function CategoriesForm({
           </Paper>
 
           {/* Acciones del formulario (Idéntico a BusinessesForm) */}
-          <Paper className="form-actions" shadow="md" p="lg">
+          <Paper className="form-actions" shadow="md" p="md">
             <Button
               variant="filled"
               type="submit"

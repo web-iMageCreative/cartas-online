@@ -73,7 +73,7 @@ export default function BusinessesForm({
   }
 
   return (
-    <Container miw="450">
+    <Container p={0} w={{base: "100%", sm:'auto'}}>
       <Title order={3} c="custom.0" ta="center" mb="lg">
         {mode === 'create' ? 'Nuevo Negocio' : 'Editar Negocio'}
       </Title>
@@ -82,7 +82,7 @@ export default function BusinessesForm({
         <Stack gap="md">
           {/* Fila 1: Nombre y Slug */}
 
-          <Paper shadow="md" p="lg">
+          <Paper shadow="md" p="md">
             <Stack gap="md">
               <TextInput
                 label="Nombre"
@@ -101,7 +101,7 @@ export default function BusinessesForm({
           </Paper>
 
           {/* Fila 2: Email y Teléfono */}
-          <Paper shadow="md" p="lg">
+          <Paper shadow="md" p="md">
             <Stack gap="md">
               <Group grow align="flex-start">
                 <TextInput
@@ -126,7 +126,7 @@ export default function BusinessesForm({
          
 
           {/* Fila 3: Imágenes (Archivos) */}
-          <Paper p="lg" shadow="md">
+          <Paper p="md" shadow="md">
             <Group grow align="flex-start">
 
               {form.values.logo ? (
@@ -174,7 +174,7 @@ export default function BusinessesForm({
           </Paper>
 
           {/* Acciones del formulario */}
-          <Paper className="form-actions" shadow="md" p="lg">
+          <Paper className="form-actions" shadow="md" p="md">
             <Button
               variant="filled"
               type="submit"

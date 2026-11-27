@@ -95,6 +95,43 @@ export default function ItemsList() {
     }));
   }
 
+  function toggleItemFromCategories(categories, itemId, is_active) {
+    return categories.map((category) => ({
+      ...category,
+      items: (category.items ?? []).map((item) =>
+        item.id === itemId ? { ...item, is_active: !is_active } : item
+      ),
+      subcategories: toggleItemFromCategories(
+        category.subcategories ?? [],
+        itemId,
+        is_active
+      )
+    }));
+  }
+
+  const handleIsActive = async (id, is_active) => {
+    setLoading(true);
+
+    await ItemsService.toggleIsActive(id, is_active, menu_slug, business_slug)
+      .then(() => {
+        setItems((prev) => toggleItemFromCategories(prev, id, is_active));
+
+        NotificationService.success(
+          is_active == 1 ? 'El producto no aparecerá publicado en el menú' : 'El producto aparecerá publicado en el menú',
+          { title: 'Producto desactivado' }
+        );
+
+        close();
+      })
+      .catch((error) => {
+        NotificationService.error(
+          error.message || error,
+          { title: 'Error modificando Producto' }
+        );
+      })
+      .finally(() => setLoading(false));
+  }
+
   const handleDelete = async () => {
     setLoading(true);
 
@@ -182,7 +219,7 @@ export default function ItemsList() {
 
   return (
     <>
-      <Container maw={480} miw={300} pos="relative" py="md">
+      <Container className="admin-items" p={0} w={{base: "100%", sm:'auto'}} pos="relative" py="md">
         <LoadingOverlay visible={loading} zIndex={1000} overlayProps={{ backgroundOpacity: 0, blur: 2 }} transitionProps={{duration: 100}} />
 
         <ReturnButton url={`/${business_slug}/`} />
@@ -211,9 +248,7 @@ export default function ItemsList() {
           </Text>
         )}
 
-        {console.log(items)}
-
-        {items.length > 0 && !loading && (
+        {items.length > 0 && (
         <Tabs defaultValue={''+items.at(0).id}>
           <Tabs.List>
             <Scroller>
@@ -237,7 +272,7 @@ export default function ItemsList() {
                 {category.items.length > 0 ? (
                   <Stack gap="md" mb="md">
                     {category.items.map((item) => (
-                      <ItemCard key={item.id} category={category.id} item={item} changeOrder={changeOrder} handleOpenDelete={handleOpenDelete} menu_slug={menu_slug} business_slug={business_slug} />
+                      <ItemCard key={item.id} category={category.id} item={item} changeOrder={changeOrder} handleOpenDelete={handleOpenDelete} handleIsActive={handleIsActive} menu_slug={menu_slug} business_slug={business_slug} />
                     ))}
                   </Stack>
                 ) : (
@@ -269,7 +304,7 @@ export default function ItemsList() {
                       {subcategory.items.length > 0 ? (
                         <Stack gap="sm">
                           {subcategory.items.map((item) => (
-                            <ItemCard key={item.id} category={category.id} subcategory={subcategory.id} item={item} changeOrder={changeOrder} handleOpenDelete={handleOpenDelete} menu_slug={menu_slug} business_slug={business_slug} />
+                            <ItemCard key={item.id} category={category.id} subcategory={subcategory.id} item={item} changeOrder={changeOrder} handleOpenDelete={handleOpenDelete} handleIsActive={handleIsActive} menu_slug={menu_slug} business_slug={business_slug} />
                           ))}
                         </Stack>
                       ) : (

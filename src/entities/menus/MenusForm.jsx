@@ -32,7 +32,7 @@ export default function MenusForm({
   };
 
   return (
-    <Container miw="450" pos="relative">
+    <Container p={0} w={{base: "100%", sm:'auto'}} pos="relative">
       <LoadingOverlay visible={isLoading} zIndex={1000} overlayProps={{ backgroundOpacity: 0, blur: 2 }} />
       <Title order={3} c="custom.0" ta="center" mb="lg">
         {mode === 'create' ? 'Nuevo Menú' : 'Editar Menú - ' + initialValues.name}

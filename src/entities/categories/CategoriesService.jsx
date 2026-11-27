@@ -37,6 +37,24 @@ export default class CategoriesService {
     return result.data;
   }
 
+  static async getPublicCategoriesByMenuId(menu_id, menu_slug, business_slug) {
+    const response = await fetch(`${API_URL}/public-menu/get-categories-by-menu-id`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ id: menu_id, menu_slug: menu_slug, business_slug: business_slug }),
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || 'Error al obtener las categorías del menú');
+    }
+
+    return result.data;
+  }
+
   static async createCategories(categoryData) {
     const response = await fetch(`${API_URL}/categories/create`, {
       method: 'POST',

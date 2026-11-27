@@ -6,8 +6,7 @@ import MenusServices from "../menus/MenusService";
 import { NotificationService } from "../../shared/NotificationService";
 
 export default function ItemsCreate() {
-  const { menu_slug } = useParams();
-  const { business_slug } = useParams();
+  const { menu_slug, business_slug } = useParams();
   const [ menuId, setMenuId ] = useState(null);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -16,7 +15,7 @@ export default function ItemsCreate() {
     const fetchMenuId = async () => {
       setLoading(true);
 
-      await MenusServices.getMenuBySlug(menu_slug)
+      await MenusServices.getMenuBySlug(menu_slug, business_slug)
         .then((menuData) => {
           setMenuId(menuData.id);
         })
@@ -26,7 +25,7 @@ export default function ItemsCreate() {
         .finally(() => setLoading(false));
     }
 
-    fetchMenuId();
+    if (menu_slug && menu_slug && business_slug) fetchMenuId();
   },[]);
 
   const handleSubmit = async (values) => {
@@ -38,7 +37,7 @@ export default function ItemsCreate() {
       menu_id: menuId
     };
 
-    console.log("Payload para crear menú:", payload);
+    // console.log("Payload para crear menú:", payload);
 
     await ItemsServices.createItem(payload)
       .then((message) => {

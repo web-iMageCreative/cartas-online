@@ -76,6 +76,24 @@ export default class MenusServices {
     return result.data[0];
   }
 
+  static async getPublicMenuBySlug(menu_slug, business_slug) {
+    const response = await fetch(`${API_URL}/public-menu/get-menu-by-slug`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ slug: menu_slug, business_slug: business_slug })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message);
+    }
+
+    return result.data[0];
+  }
+
   static async deleteMenu(menuId) { //cambio
     const response = await fetch(`${API_URL}/menus/delete`, {
       method: 'POST',

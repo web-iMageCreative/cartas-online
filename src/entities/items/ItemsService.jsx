@@ -1,3 +1,5 @@
+import { AuthService } from "../users/AuthService";
+
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost/api';
 
 export default class ItemsService {
@@ -21,7 +23,7 @@ export default class ItemsService {
   }
 
   static async getPublicMenuItemsByMenu(menuId) {
-    const response = await fetch(`${API_URL}/public-menu/get`, {
+    const response = await fetch(`${API_URL}/public-menu/get-items`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -141,6 +143,24 @@ export default class ItemsService {
     return result.message;
   }
 
+  static async toggleIsActive(id, is_active, menu_slug, business_slug) {
+    const response = await fetch(`${API_URL}/items/set-inactive`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ id: id, is_active: is_active, menu_slug: menu_slug, business_slug: business_slug }),
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message);
+    }
+
+    return result.message;
+  }
+
   static async getAllergens() {
     const response = await fetch(`${API_URL}/allergens/get`, {
       method: 'POST',
@@ -160,13 +180,14 @@ export default class ItemsService {
 
   static async getCategories(menuSlug) {
     if (!menuSlug) return [];
+    const userId = AuthService.getCurrentUser();
 
     const response = await fetch(`${API_URL}/items/get-categories`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ menu_slug: menuSlug })
+      body: JSON.stringify({ user_id: userId.id, menu_slug: menuSlug })
     });
 
     const result = await response.json();

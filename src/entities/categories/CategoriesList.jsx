@@ -83,7 +83,7 @@ export default function CategoriesList() {
           );
         })
         .catch((error) => {
-          console.log(error);
+          console.error(error);
         })
         .finally(() => {
           setLoading(false);
@@ -218,7 +218,7 @@ export default function CategoriesList() {
 
   return (
     <>
-    <Container maw={450} miw={300} pos="relative">
+    <Container p={0} w={{base: "100%", sm:'auto'}} pos="relative">
       <LoadingOverlay visible={loading} zIndex={1000} overlayProps={{ backgroundOpacity: 0, blur: 2 }} />
       <ReturnButton url={`/${business_slug}/`} />
       <Title order={3} c="custom.0" ta="center" mb="lg">
@@ -248,30 +248,30 @@ export default function CategoriesList() {
         {categories.map((category) => (
           <Box className="loop-element categories" key={category.id}>
             <Paper pl="xs" py="xs" pr="md">
-              <Group justify="space-between">
-                <Stack gap="xs">
+              <Group justify="space-between" wrap='nowrap'>
+                <Stack gap="xs" flex={'1 1 15%'}>
                   <ActionIcon className="order-arrow up" variant="light" onClick={() => changeOrder(1, category.id)}><IconArrowUp size="1rem" /></ActionIcon>
                   <ActionIcon className="order-arrow down" variant="light" onClick={() => changeOrder(-1, category.id)}><IconArrowDown size="1rem" /></ActionIcon>
                 </Stack>
-                <Box>
-                  <Title order={3}>{category.name}</Title>
+                <Box flex={'1 1 55%'}>
+                  <Title fz={{base:'sm', sm:'md'}} order={3}>{category.name}</Title>
                   <Text fz="xs">{category.description}</Text>
                 </Box>
-                <Group justify="flex-end">
+                <Group justify="flex-end"  flex={'1 1 30%'} wrap='nowrap'>
                   <UnstyledButton
                     ta="center"
                     fz="xs"
                     component={Link}
                     to={`/${business_slug}/${menu_slug}/categorias/editar/${category.id}`}
                   >
-                    <IconEdit /><br />Editar
+                    <IconEdit size='18px' /><br />Editar
                   </UnstyledButton>
                   <UnstyledButton
                     ta="center"
                     fz="xs"
                     onClick={() => handleOpen(category.id)}
                   >
-                    <IconTrash /><br />Eliminar
+                    <IconTrash size='17px' /><br />Eliminar
                   </UnstyledButton>
                 </Group>
               </Group>
@@ -282,30 +282,30 @@ export default function CategoriesList() {
 
                 {category.subcategories.map((subcategory) => (
                   <Paper key={subcategory.id} className="loop-element subcategories" py="xs" pl="xs" pr="md" ml="md" bg="custom.3">
-                    <Group justify="space-between">
-                      <Stack gap="xs">
+                    <Group justify="space-between" wrap='nowrap'>
+                      <Stack gap="xs" flex={'1 1 15%'}>
                         <ActionIcon className="order-arrow up" variant="light" onClick={() => changeOrder(1, subcategory.id, category.id)}><IconArrowUp size="1rem" /></ActionIcon>
                         <ActionIcon className="order-arrow down" variant="light" onClick={() => changeOrder(-1, subcategory.id, category.id)}><IconArrowDown size="1rem" /></ActionIcon>
                       </Stack>
-                      <Box>
-                        <Title order={3}>{subcategory.name}</Title>
+                      <Box flex={'1 1 55%'}>
+                        <Title fz={{base:'sm', sm:'md'}} order={3}>{subcategory.name}</Title>
                         <Text fz="xs">{subcategory.description}</Text>
                       </Box>
-                      <Group justify="flex-end">
+                      <Group justify="flex-end"  flex={'1 1 30%'} wrap='nowrap'>
                         <UnstyledButton
                           ta="center"
                           fz="xs"
                           component={Link}
                           to={`/${business_slug}/${menu_slug}/categorias/editar/${subcategory.id}`}
                         >
-                          <IconEdit /><br />Editar
+                          <IconEdit size="18px" /><br />Editar
                         </UnstyledButton>
                         <UnstyledButton
                           ta="center"
                           fz="xs"
                           onClick={() => handleOpen(subcategory.id)}
                         >
-                          <IconTrash /><br />Eliminar
+                          <IconTrash size="17px" /><br />Eliminar
                         </UnstyledButton>
                       </Group>
                     </Group>

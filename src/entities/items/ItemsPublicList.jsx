@@ -6,165 +6,136 @@ import {
   Stack, 
   LoadingOverlay,
   Text, 
-  Box, 
-  Accordion
+  Box,
+  Image,
+  Tabs,
+  Scroller
 } from '@mantine/core';
-import CategoriesService from '../categories/CategoriesService';
 import ItemsService from './ItemsService';
 import MenuService from '../menus/MenusService';
 import { NotificationService } from '../../shared/NotificationService';
 import { ReturnButton } from '../../shared/ReturnButton';
 import MenuCard  from '../menus/MenuCard';
+import { AuthService } from '../users/AuthService';
 
 export default function ItemsPublicList() {
-  const [categories, setCategories] = useState([]);
   const [items, setItems] = useState([]);
   const [menu, setMenu] = useState(null);
   const [loading, setLoading] = useState(false);
+  const currentUser = AuthService.getCurrentUser();
   
   // Extraemos ambas variables de los parámetros de la URL
   const { business_slug, menu_slug } = useParams();
 
   useEffect(() => {
-    const fetchData = async () => {
+    const fetchItems = async (menuId) => {
       setLoading(true);
-      try {
-        const menuData = await MenuService.getMenuBySlug(menu_slug, business_slug);
-        setMenu(menuData);
+      await ItemsService.getPublicMenuItemsByMenu(menuId)
+        .then((itemsData) => setItems(Array.isArray(itemsData) ? itemsData : []))
+        .catch((error) => console.log(error))
+        .finally (() => setLoading(false));
+    }
 
-        if (menuData?.id) {
-          const [categoriesData, itemsData] = await Promise.all([
-            CategoriesService.getCategoriesByMenuId(menuData.id),
-            ItemsService.getPublicMenuItemsByMenu(menuData.id)
-          ]);
+    const fetchMenu = async () => {
+      setLoading(true);
+      await MenuService.getPublicMenuBySlug(menu_slug, business_slug)
+        .then( async (menuData) => {
+          setMenu(menuData);
 
-          setCategories(Array.isArray(categoriesData) ? categoriesData : []);
-          setItems(Array.isArray(itemsData) ? itemsData : []);
-        }
-      } catch (error) {
-        console.error(error);
-        NotificationService.error(
-          error.message || error, 
-          { title: 'Error al cargar la carta' }
-        );
-      } finally {
-        setLoading(false);
-      }
+          if (menuData?.id) fetchItems(menuData.id);
+        })
+        .catch((error) => {
+          console.error(error);
+          NotificationService.error(error.message, { title: 'Error al cargar la carta' });
+        })
+        .finally (() => setLoading(false));
     };
 
-    if (menu_slug) {
-      fetchData();
-    }
+    if (menu_slug) fetchMenu();
   }, [menu_slug]);
 
-  const rootCategories = categories.filter(
-    (cat) => !cat.parent_id || cat.parent_id === 0 || String(cat.parent_id) === '0' || String(cat.parent_id) === 'null'
-  );
-
-  const getSubcategories = (category) => {
-    if (Array.isArray(category.subcategories) && category.subcategories.length > 0) {
-      return category.subcategories;
-    }
-    return categories.filter((cat) => String(cat.parent_id) === String(category.id));
-  };
-
-  const getDirectCategoryItems = (catId) => {
-    return items.filter(
-      (item) =>
-        String(item.category_id) === String(catId) &&
-        (!item.subcategory_id || String(item.subcategory_id) === '0' || String(item.subcategory_id) === 'null')
+  if (!menu || !items) {
+    console.log(menu);
+    console.log(items);
+    return (
+      <Text fz="xs" c="dimmed" mt={4} style={{ letterSpacing: '2px', textTransform: 'uppercase' }}>
+        Cargando menú...
+      </Text>
     );
-  };
-
-  const getSubcategoryItems = (subcatId) => {
-    return items.filter((item) => {
-      const matchSubcat = String(item.subcategory_id) === String(subcatId);
-      const matchCat = String(item.category_id) === String(subcatId);
-      return matchSubcat || matchCat;
-    });
-  };
+  }
 
   return (
-    <Container maw={500} miw={300} pos="relative" py="xl">
-      <ReturnButton url={`/${business_slug}/carta/`} /> 
+    <>
+    <style>
+      {'.bg-container{background:#f0f0f0 !important}'}
+      {'.mantine-AppShell-main{padding:0 !important}'}
+    </style>
+    <Container p={0}  w={{base: "100%", sm:'auto'}} pos="relative">
+      {currentUser && (
+        <ReturnButton url={`/${business_slug}/carta/`} /> 
+      )}
       <LoadingOverlay visible={loading} zIndex={1000} overlayProps={{ backgroundOpacity: 0.1, blur: 3 }} />
-
+      
+      <Image mb='md'src={menu.cover_image} />
       {/* Título Principal Restaurante */}
-      {menu?.name && (
+
+      <Box p='sm'>
         <Box mb="xl" ta="center">
-          <Title order={2} c="white" fw={700} style={{ letterSpacing: '1px', textTransform: 'uppercase' }}>
+          <Title order={1} c="custom.3" fz="xl" fw={700} style={{ letterSpacing: '1px', textTransform: 'uppercase' }}>
+            {menu.business_name}
+          </Title>
+          <Title order={2} c="custom.2" fz="md" fw={700} style={{ letterSpacing: '1px', textTransform: 'uppercase' }}>
             {menu.name}
           </Title>
-          <Text fz="xs" c="dimmed" mt={4} style={{ letterSpacing: '2px', textTransform: 'uppercase' }}>
-            Nuestra Carta
-          </Text>
         </Box>
-      )}
 
-      {rootCategories.length === 0 && items.length === 0 && !loading ? (
-        <Text ta="center" size="sm" c="dimmed">
-          No hay platos disponibles en esta carta actualmente.
-        </Text>
-      ) : (
-        <Accordion 
-          type="single" 
-          order={3} 
-          variant="separated" 
-          radius="md"
-          styles={{
-            item: {
-              backgroundColor: 'transparent',
-              border: '1px solid var(--mantine-color-custom-1)',
-            },
-            control: {
-              backgroundColor: 'transparent',
-            },
-            panel: {
-              backgroundColor: 'transparent',
-            },
-            chevron: {
-              color: 'white',
-            }
-          }}
-        >
-          {rootCategories.map((category) => {
-            const directItems = getDirectCategoryItems(category.id);
-            const subcategories = getSubcategories(category);
+        {items.length === 0 && !loading ? (
+          <Text ta="center" size="sm" c="gray.7">
+            No hay platos disponibles en esta carta actualmente.
+          </Text>
+        ) : (
+          <Tabs defaultValue={''+items.at(0).id}>
+            <Tabs.List>
+              <Scroller>
+                {items.map((category) => (
+                  <Tabs.Tab key={category.id} value={''+category.id} tt='uppercase' c='custom.8'>{category.name}</Tabs.Tab>
+                ))}
+              </Scroller>
+            </Tabs.List>
+            
+            {items.map((category) => (
+              <Tabs.Panel key={category.id} value={''+category.id}>
+                {/* <Text mt='xl' fw={700} size="md" c="custom.3" style={{ textTransform: 'uppercase', letterSpacing: '1px' }}>
+                  {category.name}
+                </Text> */}
+                {category.description && (
+                  <Text fz="xs" c="gray.7" mt={8}>{category.description}</Text>
+                )}
 
-            return (
-              <Accordion.Item key={category.id} value={String(category.id)}>
-                <Accordion.Control>
-                  <Box>
-                    <Text fw={700} size="md" c="teal.3" style={{ textTransform: 'uppercase', letterSpacing: '1px' }}>
-                      {category.name}
-                    </Text>
-                    {category.description && (
-                      <Text fz="xs" c="dimmed" mt={2}>{category.description}</Text>
-                    )}
-                  </Box>
-                </Accordion.Control>
-
-                <Accordion.Panel>
-                  <Stack gap="md" pt="xs">
+                <Box ta='center'>
+                  <Stack gap={0} pt="xs">
                     {/* Ítems directos de la categoría */}
-                    {directItems.length > 0 && (
-                      <Stack gap="sm">
-                        {directItems.map((item) => (
+                    {category.items.length > 0 ? (
+                      <>
+                        {category.items.map((item) => (
                           <MenuCard key={item.id} item={item} />
                         ))}
-                      </Stack>
+                      </>
+                    ) : (
+                      (category.subcategories.length === 0 &&
+                        <Text py={10} fz="xs" c="gray.6" fs="italic">
+                          Sin platos asignados a esta categoría.
+                        </Text>
+                      )
                     )}
 
                     {/* Subcategorías dentro del panel */}
-                    {subcategories.length > 0 && (
-                      <Stack gap="lg" ml="xs" pl="md" style={{ borderLeft: '2px solid rgba(0, 200, 200, 0.25)' }}>
-                        {subcategories.map((subcategory) => {
-                          const subcatItems = getSubcategoryItems(subcategory.id);
-
-                          return (
+                    {category.subcategories.length > 0 && (
+                      <Stack gap="lg">
+                        {category.subcategories.map((subcategory) => (
                             <Box key={subcategory.id}>
                               <Box mb="xs">
-                                <Text fw={600} fz="sm" c="cyan.2" style={{ textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                                <Text my='md' fw={600} fz="sm" c="custom.2" style={{ textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                                   {subcategory.name}
                                 </Text>
                                 {subcategory.description && (
@@ -172,36 +143,30 @@ export default function ItemsPublicList() {
                                 )}
                               </Box>
 
-                              {subcatItems.length > 0 ? (
-                                <Stack gap="sm">
-                                  {subcatItems.map((item) => (
+                              {subcategory.items.length > 0 ? (
+                                <>
+                                  {subcategory.items.map((item) => (
                                     <MenuCard key={item.id} item={item} />
                                   ))}
-                                </Stack>
+                                </>
                               ) : (
-                                <Text fz="xs" c="dimmed" fs="italic">
-                                  Sin opciones en esta sección
+                                <Text py={10} fz="xs" c="gray.6" fs="italic">
+                                  Sin platos asignados a esta categoría.
                                 </Text>
                               )}
                             </Box>
-                          );
-                        })}
+                          )
+                        )}
                       </Stack>
                     )}
-
-                    {/* Mensaje si la categoría no tiene elementos */}
-                    {directItems.length === 0 && subcategories.length === 0 && (
-                      <Text fz="xs" c="dimmed" fs="italic" ta="center">
-                        Sin platos asignados a esta categoría.
-                      </Text>
-                    )}
                   </Stack>
-                </Accordion.Panel>
-              </Accordion.Item>
-            );
-          })}
-        </Accordion>
-      )}
+                </Box>
+              </Tabs.Panel>
+            ))}
+          </Tabs>
+        )}
+      </Box>
     </Container>
+    </>
   );
 }

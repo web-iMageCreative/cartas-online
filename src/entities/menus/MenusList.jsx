@@ -8,7 +8,9 @@ import BusinessesServices from '../businesses/BusinessesService';
 import { NotificationService } from '../../shared/NotificationService';
 import { QRCode, useQRCodeDownload } from '@gfazioli/mantine-qr-code';
 
+
 export default function MenusList({ businessSlug }) {
+  const appURL = import.meta.env.APP_URL;
   const params = useParams();
   const { ref, download } = useQRCodeDownload();
   const business_slug = params?.business_slug || businessSlug;
@@ -83,7 +85,7 @@ export default function MenusList({ businessSlug }) {
 
 
   return (
-    <Container maw="450" miw="xll" pos="relative">
+    <Container p={0} w={{base: "100%", sm:'auto'}} pos="relative">
       <LoadingOverlay visible={loading} zIndex={1000} overlayProps={{ backgroundOpacity: 0, blur: 2 }} />
       <Title order={3} c="custom.0" ta="center" mb="lg">
         Menús de {businessName}
@@ -100,18 +102,19 @@ export default function MenusList({ businessSlug }) {
         {menus.map((menu) => (
           <Card key={menu.id} shadow="sm" padding="lg" withBorder>
             <Card.Section>
-              <Group justify="flex-start">
+              <Group justify="flex-start" wrap='nowrap' p='0'>
                 <QRCode
                   ref={ref}
-                  value={`/${business_slug}/${menu.slug}/productos`} 
-                  size="xs" 
+                  value={`${appURL}/${business_slug}/carta/${menu.slug}/`} 
+                  size="xs"
+                  w={80}
                   color="custom.3" 
                   dotStyle="square"
                   download=""
                 />
-                <Box>
-                  <Text mb="xs" fw={500}>{menu.name}</Text>
-                  <Text size="sm" c="dimmed">
+                <Box w='calc(100% - 80px)'>
+                  <Text fz={{base: 'md', sm: 'lg'}} mb="xs" fw={500}>{menu.name}</Text>
+                  <Text fz={{base: 'xs', sm: 'md'}} c="dimmed">
                     {menu.description}
                   </Text>
                 </Box>
@@ -119,12 +122,12 @@ export default function MenusList({ businessSlug }) {
             </Card.Section>
 
             <Card.Section bg="custom.5">
-              <Group justify="space-around" my="md" mx="xl">
-                <UnstyledButton ta="center" fz="xs" component={Link} to={`/${business_slug}/${menu.slug}/productos`}><IconEye /><br />Ver</UnstyledButton>
-                <UnstyledButton ta="center" fz="xs" component="a" onClick={() => handleDownloadPNG(menu.name)}><IconDownload /><br />Código QR</UnstyledButton>
-                <UnstyledButton ta="center" fz="xs" component={Link} to={`/${business_slug}/${menu.slug}/categorias`}><IconSitemap /><br />Categorías</UnstyledButton>
-                <UnstyledButton ta="center" fz="xs" component={Link} to={`/${business_slug}/${menu.slug}/editar`}><IconEdit /><br />Editar</UnstyledButton>
-                <UnstyledButton ta="center" fz="xs" component="a" onClick={() => handleDeleteMenu(menu.id)}><IconTrash /><br />Eliminar</UnstyledButton>
+              <Group px="md" align="start" justify="space-around" my="md" wrap='nowrap'>
+                <UnstyledButton ta="center" fz={{base:'11px', sm:"xs"}} component={Link} to={`/${business_slug}/${menu.slug}/productos`}><IconEye /><br />Ver</UnstyledButton>
+                <UnstyledButton ta="center" fz={{base:'11px', sm:"xs"}} component="a" onClick={() => handleDownloadPNG(menu.name)}><IconDownload /><br />Código QR</UnstyledButton>
+                <UnstyledButton ta="center" fz={{base:'11px', sm:"xs"}} component={Link} to={`/${business_slug}/${menu.slug}/categorias`}><IconSitemap /><br />Categorías</UnstyledButton>
+                <UnstyledButton ta="center" fz={{base:'11px', sm:"xs"}} component={Link} to={`/${business_slug}/${menu.slug}/editar`}><IconEdit /><br />Editar</UnstyledButton>
+                <UnstyledButton ta="center" fz={{base:'11px', sm:"xs"}} component="a" onClick={() => handleDeleteMenu(menu.id)}><IconTrash /><br />Eliminar</UnstyledButton>
               </Group>
             </Card.Section>
           </Card>

@@ -1,11 +1,12 @@
-// import {
-//   AppShell,
+import {
+  AppShell,
+  Center
 //   Burger,
 //   Button,
 //   Group,
 //   Stack,
 //   Text,
-// } from '@mantine/core';
+} from '@mantine/core';
 // import { useDisclosure } from '@mantine/hooks';
 import { Outlet } from 'react-router-dom';
 import { AuthService } from '../entities/users/AuthService';
@@ -19,7 +20,13 @@ export default function PublicLayout() {
       {user ? (
         <PrivateLayout />
       ) : (
-        <Outlet />
+        <AppShell w={{base: "100%", sm: '600px'}}>
+          <AppShell.Main p='md' fz="sm" maw={'550px'}>
+            <Center display="flex">
+              <Outlet />
+            </Center>
+          </AppShell.Main>
+        </AppShell>
       )}
     </>
   );

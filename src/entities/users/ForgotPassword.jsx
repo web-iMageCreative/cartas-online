@@ -46,44 +46,44 @@ export default function ForgotPassword() {
          NotificationService.error(error.message, {
             title: 'Error',
          });
-         console.log('Error:', error);
+         console.error('Error:', error);
       } finally {
          setLoading(false);
       }
    }
 
    return (
-      <Paper withBorder shadow="md" p={30} radius="md" style={{ width: 420 }}>
-      <Title order={2} ta="center" mb="xs">
-         🍽️ Cartas Online
-      </Title>
-      <Title order={3} c="dimmed" ta="center" mb="lg">
-         Recuperar contraseña
-      </Title>
+      <Paper withBorder mx="8px" shadow="md" p={30} radius="md" style={{ width: 420 }}>
+         <Title ff='Lobster, sans-serif' order={2} fw={500} ta="center" mb="xs">
+            Kamarero.es
+         </Title>
+         <Title order={3} c="dimmed" ta="center" mb="lg">
+            Recuperar contraseña
+         </Title>
 
-      <form onSubmit={form.onSubmit(handleSubmit)}>
-         <Stack gap="md">
-            <TextInput
-               label="Email"
-               placeholder="tu@email.com"
-               {...form.getInputProps('email')}
-            />
-            <Button 
-               variant='filled'
-               type="submit" 
-               loading={loading} 
-               disabled={!form.isValid()} 
-               fullWidth
-               c={theme.colors.brand[3]}
-            >
-               Recuperar contraseña
-            </Button>
-            <Button component='a' href="/login" variant="subtle" fullWidth>
-               <IconArrowAutofitLeft />
-               Volver al inicio de sesión
-            </Button>
-         </Stack>
-      </form>
-   </Paper>
- );
+         <form onSubmit={form.onSubmit(handleSubmit)}>
+            <Stack gap="md">
+               <TextInput
+                  label="Email"
+                  placeholder="tu@email.com"
+                  {...form.getInputProps('email')}
+               />
+               <Button 
+                  variant='filled'
+                  type="submit" 
+                  loading={loading} 
+                  disabled={!form.isValid()} 
+                  fullWidth
+                  c={theme.colors.brand[3]}
+               >
+                  Recuperar contraseña
+               </Button>
+               <Button component='a' href="/login" variant="subtle" fullWidth>
+                  <IconArrowAutofitLeft />
+                  Volver al inicio de sesión
+               </Button>
+            </Stack>
+         </form>
+      </Paper>
+   );
 }

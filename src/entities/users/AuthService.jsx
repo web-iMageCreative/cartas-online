@@ -86,6 +86,7 @@ export class AuthService {
 
   static logout() {
     localStorage.removeItem('authToken');
+    localStorage.removeItem('userData');
     window.location.href = '/login';
   }
 

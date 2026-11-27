@@ -15,6 +15,7 @@ createRoot(document.getElementById('root')).render(
     <MantineProvider theme={theme} defaultColorScheme="dark">
       <Notifications position="bottom-center" />
       <Box 
+        className='bg-container'
         style={{ 
           display: 'flex', 
           justifyContent: 'center', 

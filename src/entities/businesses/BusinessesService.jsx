@@ -62,10 +62,12 @@ export default class BusinessesServices {
       formData.append(key, String(value));
     });
 
+    /*
     console.log('FormData contents:');
     for (let [key, value] of formData.entries()) {
       console.log(`${key}:`, value);
     }
+    */
 
     const response = await fetch(`${API_URL}/businesses/update`, {
       method: 'POST',

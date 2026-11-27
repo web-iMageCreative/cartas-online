@@ -35,7 +35,7 @@ export default function ResetPassword() {
       },
       validateInputOnChange: ['password', 'password_repeat'],
    });
-   
+
    useEffect(() => {
       if (!hash) {
          NotificationService.error('El enlace de restablecimiento de contraseña no es válido.', {
@@ -43,16 +43,15 @@ export default function ResetPassword() {
          });
          Navigate('/login');
       } else {
-         console.log(hash)
          AuthService.verifyResetPasswordHash(hash)
-          .then(result => {
-            if (!result.success) {
-               NotificationService.error('El enlace de restablecimiento de contraseña no es válido.', {
-                  title: 'Error',
-               });
-               Navigate('/login');
-            }
-         });
+            .then(result => {
+               if (!result.success) {
+                  NotificationService.error('El enlace de restablecimiento de contraseña no es válido.', {
+                     title: 'Error',
+                  });
+                  Navigate('/login');
+               }
+            });
       }
 
    }, []);
@@ -65,8 +64,8 @@ export default function ResetPassword() {
 
       setLoading(true);
 
-      try { 
-         const result = await AuthService.resetPassword(hash,values.password, values.password_repeat);
+      try {
+         const result = await AuthService.resetPassword(hash, values.password, values.password_repeat);
          if (result.success) {
             NotificationService.success('Contraseña restablecida correctamente.', {
                title: 'Contraseña actualizada',
@@ -81,49 +80,48 @@ export default function ResetPassword() {
          NotificationService.error(error.message, {
             title: 'Error',
          });
-         console.log('Error:', error);
+         console.error('Error:', error);
       } finally {
          setLoading(false);
       }
    }
 
    return (
-     
-   <Paper withBorder shadow="md" p={30} radius="md" style={{ width: 420 }}>
-      <Title order={2} ta="center" mb="xs">
-         🍽️ Cartas Online
-      </Title>
-      <Title order={3} c="dimmed" ta="center" mb="lg">
-         Reiniciar contraseña
-      </Title>
+      <Paper withBorder mx="8px" shadow="md" p={30} radius="md" style={{ width: 420 }}>
+         <Title ff='Lobster, sans-serif' order={2} fw={500} ta="center" mb="xs">
+            Kamarero.es
+         </Title>
+         <Title order={3} c="dimmed" ta="center" mb="lg">
+            Reiniciar contraseña
+         </Title>
 
-      <form onSubmit={form.onSubmit(handleSubmit)}>
-         <Stack gap="md">
-            <PasswordInput
-               label="Contraseña"
-               placeholder="Contraseña"
-               {...form.getInputProps('password')}
-            />
-            <PasswordInput
-               label="Repetir contraseña"
-               placeholder="Repite la contraseña"
-               {...form.getInputProps('password_repeat')}
-            />
-            <IconArrowAutofitLeft />
-            <Button 
-               variant='filled'
-               type="submit" 
-               loading={loading} 
-               disabled={!form.isValid()} 
-               fullWidth
-               c={theme.colors.brand[3]}
-            >
-               Recuperar contraseña
-            </Button>
+         <form onSubmit={form.onSubmit(handleSubmit)}>
+            <Stack gap="md">
+               <PasswordInput
+                  label="Contraseña"
+                  placeholder="Contraseña"
+                  {...form.getInputProps('password')}
+               />
+               <PasswordInput
+                  label="Repetir contraseña"
+                  placeholder="Repite la contraseña"
+                  {...form.getInputProps('password_repeat')}
+               />
+               <IconArrowAutofitLeft />
+               <Button
+                  variant='filled'
+                  type="submit"
+                  loading={loading}
+                  disabled={!form.isValid()}
+                  fullWidth
+                  c={theme.colors.brand[3]}
+               >
+                  Recuperar contraseña
+               </Button>
 
-            
-         </Stack>
-      </form>
-   </Paper>
- );
+
+            </Stack>
+         </form>
+      </Paper>
+   );
 }

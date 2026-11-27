@@ -1,19 +1,20 @@
 import {
   AppShell,
-  Burger,
+  // Burger,
   Button,
   Group,
   Text,
   Center,
   Box
 } from '@mantine/core';
-import { useDisclosure } from '@mantine/hooks';
+// import { useDisclosure } from '@mantine/hooks';
 import { useLocation, useOutlet } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { AuthService } from '../entities/users/AuthService';
+import { IconPower } from '@tabler/icons-react';
 
 export default function PrivateLayout() {
-  const [opened, { toggle }] = useDisclosure();
+  // const [opened, { toggle }] = useDisclosure();
   const location = useLocation();
   const outlet = useOutlet();
 
@@ -23,19 +24,20 @@ export default function PrivateLayout() {
 
   return (
     <AppShell
-      header={{ height: 60 }}
+      w={{base: "100%", sm: '600px'}}
+      header={{ height: 60, width: '100%' }}
       // navbar={{ width: 240, breakpoint: 'sm', collapsed: { mobile: !opened } }}
       padding="md"
     >
       <AppShell.Header>
-        <Group h="100%" px="md" justify="space-between">
+        <Group h="100%" px="md" justify="space-between" wrap='nowrap'>
           <Group>
-            <Burger
+            {/* <Burger
               opened={opened}
               onClick={toggle}
               hiddenFrom="sm"
               size="sm"
-            />
+            /> */}
             <Box>
               <Text fw={500} size="28px" c="custom.1" ff='Lobster, sans-serif'>
                 Kamarero.es
@@ -46,8 +48,11 @@ export default function PrivateLayout() {
             </Box>
           </Group>
 
-          <Button variant="default" onClick={handleLogout}>
+          <Button variant="default" onClick={handleLogout} hidden={true} visibleFrom='sm'>
             Cerrar sesión
+          </Button>
+          <Button variant="default" size='xs' onClick={handleLogout} hiddenFrom='sm' orientation='vertical'>
+            <IconPower size="20px"/>
           </Button>
         </Group>
       </AppShell.Header>
@@ -63,7 +68,7 @@ export default function PrivateLayout() {
         </Stack>
       </AppShell.Navbar> */}
 
-      <AppShell.Main fz="sm">
+      <AppShell.Main fz="sm" maw={'550px'}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={`${location.pathname}${location.search}`}

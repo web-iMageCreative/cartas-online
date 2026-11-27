@@ -72,9 +72,9 @@ export default function Register() {
   };
 
   return (
-    <Paper withBorder shadow="md" p={30} radius="md" style={{ width: 420 }}>
-      <Title order={2} ta="center" mb="xs">
-        🍽️ Cartas Online
+    <Paper withBorder mx="8px" shadow="md" p={30} radius="md" style={{ width: 420 }}>
+      <Title ff='Lobster, sans-serif' order={2} fw={500} ta="center" mb="xs">
+        Kamarero.es
       </Title>
       <Title order={3} c="dimmed" ta="center" mb="lg">
         Crear cuenta
